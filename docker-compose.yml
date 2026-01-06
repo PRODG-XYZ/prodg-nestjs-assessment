@@ -1,4 +1,24 @@
 services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: prodg-postgres
+    environment:
+      - POSTGRES_USER=prodg_user
+      - POSTGRES_PASSWORD=prodg_password
+      - POSTGRES_DB=prodg_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+    networks:
+      - prodg-network
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U prodg_user -d prodg_db"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
   backend:
     build:
       context: ./backend
@@ -8,6 +28,11 @@ services:
       - "3000:3000"
     environment:
       - NODE_ENV=production
+    env_file:
+      - ./backend/.env
+    depends_on:
+      postgres:
+        condition: service_healthy
     networks:
       - prodg-network
     restart: unless-stopped
@@ -28,3 +53,6 @@ services:
 networks:
   prodg-network:
     driver: bridge
+
+volumes:
+  postgres-data:
