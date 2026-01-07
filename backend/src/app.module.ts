@@ -18,6 +18,6 @@ import { Wallet } from './entities/wallet.entity';
     TypeOrmModule.forFeature([Transaction, User, Wallet]),
   ],
   controllers: [AppController],
-  providers: [AppService],
+  providers: [],
 })
 export class AppModule {}
